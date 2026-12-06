@@ -38,6 +38,14 @@
   },
   "overrides": {
     "websocket-driver": "^0.8.3",
-    "node-forge": "^1.4.4"
+    "node-forge": "^1.4.4",
+    "cross-spawn": "^7.1.2",
+    "proxy-addr": "^2.0.8",
+    "http-proxy-middleware": "^2.0.12",
+    "webpack-dev-middleware": "^7.4.6",
+    "body-parser": "^1.20.9",
+    "brace-expansion@^1.0.0": "^1.1.22",
+    "brace-expansion@^2.0.0": "^2.1.7",
+    "source-map-js": "^1.2.2"
   }
 }
