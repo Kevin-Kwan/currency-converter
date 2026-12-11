@@ -4,6 +4,7 @@
 
 [build.environment]
   CI = "true"
+  NODE_VERSION = "24"
 
 [[plugins]]
   package = "@netlify/plugin-lighthouse"
