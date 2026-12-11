@@ -1,38 +1,21 @@
-import React, { useState, useEffect } from "react";
+const names = typeof Intl.DisplayNames === "function"
+  ? new Intl.DisplayNames(["en"], { type: "currency" })
+  : null;
 
-function Dropdown({ onSelect }) {
-  const [symbols, setSymbols] = useState([]);
-
-  useEffect(() => {
-    async function fetchData() {
-      const symbols = await getSymbols();
-      setSymbols(symbols);
-    }
-    fetchData();
-  }, []);
-
-  const handleSelectChange = (e) => {
-    onSelect(e.target.value.substring(0, 3));
-  };
-
+function Dropdown({ codes, value, labelId, onSelect }) {
   return (
-    <select onChange={handleSelectChange}>
-      {symbols.map((symbol) => (
-        <option key={symbol}>{symbol}</option>
-      ))}
+    <select
+      aria-labelledby={labelId}
+      disabled={codes.length === 0}
+      value={value}
+      onChange={event => onSelect(event.target.value)}
+    >
+      {codes.map(code => {
+        const name = names?.of(code);
+        return <option key={code} value={code}>{name && name !== code ? `${code} : ${name}` : code}</option>;
+      })}
     </select>
   );
-}
-
-async function getSymbols() {
-  const requestURL = "https://v6.exchangerate-api.com/v6/347f7ad551cab73486725c31/codes";
-  const response = await fetch(requestURL);
-  const responseJSON = await response.json();
-  const list = [];
-  for (const item of responseJSON.supported_codes) {
-    list.push(`${item[0]} : ${item[1]}`);
-  }
-  return list;
 }
 
 export default Dropdown;
