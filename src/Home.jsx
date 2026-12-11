@@ -1,70 +1,85 @@
+import { useEffect, useState } from "react";
 import logo from "./logo.svg";
 import "./Home.css";
 import Dropdown from "./components/Dropdown.jsx";
 import FormAmount from "./components/FormAmount.jsx";
-import { useState } from "react";
-
-let baseCurrency = "AED";
-let transferCurrency = "AED";
-let inputValue = 0;
-let convertedValue = 0;
 
 function Home() {
-  const [value, setValue] = useState();
+  const [rates, setRates] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [amount, setAmount] = useState(0);
+  const [fromCurrency, setFromCurrency] = useState("AED");
+  const [toCurrency, setToCurrency] = useState("AED");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadRates() {
+      try {
+        const response = await fetch("https://open.er-api.com/v6/latest/USD", {
+          credentials: "omit",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("Rates request failed");
+        const data = await response.json();
+        if (data.result !== "success" || data.base_code !== "USD" || data.rates?.USD !== 1) {
+          throw new Error("Invalid rate table");
+        }
+        const entries = Object.entries(data.rates).filter(([code, rate]) =>
+          /^[A-Z]{3}$/.test(code) && Number.isFinite(rate) && rate > 0
+        );
+        if (!controller.signal.aborted) setRates(Object.fromEntries(entries));
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      }
+    }
+
+    loadRates();
+    return () => controller.abort();
+  }, [attempt]);
+
+  const codes = rates ? Object.keys(rates).sort() : [];
+  const from = rates?.[fromCurrency] ? fromCurrency : "USD";
+  const to = rates?.[toCurrency] ? toCurrency : "USD";
+  // Both rates are quoted per USD, so their ratio is the cross-currency rate.
+  const converted = rates ? Number(amount) * (rates[to] / rates[from]) : NaN;
+
+  function retry() {
+    setFailed(false);
+    setAttempt(previous => previous + 1);
+  }
 
   return (
     <div className="Home">
       <img src={logo} className="Home-logo" alt="logo" />
       <div className="Home-body">
         <div>
-          <FormAmount onChange={handleFormAmountChange}></FormAmount>
+          <FormAmount onChange={setAmount} />
         </div>
         <div className="Dropdowns-container">
           <div className="Dropdown">
-            <a>From:</a>
-            <Dropdown onSelect={handleBaseDropdownSelect}></Dropdown>
+            <span id="from-currency">From:</span>
+            <Dropdown codes={codes} value={from} labelId="from-currency" onSelect={setFromCurrency} />
           </div>
           <div className="Dropdown">
-            <a>To:</a>
-            <Dropdown onSelect={handleConvertDropdownSelect}></Dropdown>
+            <span id="to-currency">To:</span>
+            <Dropdown codes={codes} value={to} labelId="to-currency" onSelect={setToCurrency} />
           </div>
         </div>
-        <a className="Input">
-          {inputValue !== 0 ? `${value} ${transferCurrency}` : ""}
-        </a>
+        {failed && (
+          <p role="alert">
+            Exchange rates are unavailable. <button type="button" onClick={retry}>Retry</button>
+          </p>
+        )}
+        {!rates && !failed && <p role="status">Loading exchange rates…</p>}
+        <span className="Input" aria-live="polite">
+          {amount !== 0 && Number.isFinite(converted) ? `${Number(converted.toPrecision(12))} ${to}` : ""}
+        </span>
+        <a className="Home-link" href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a>
       </div>
     </div>
   );
-  // make an api call to convert USD to Chinese Yen
-  async function convertUSD(value) {
-    // so we don't waste an api call on 0's and the same currency conversion
-    if (value === 0 || baseCurrency === transferCurrency) {
-      convertedValue = value;
-    } else {
-      var requestURL =
-        `https://v6.exchangerate-api.com/v6/347f7ad551cab73486725c31/pair/${baseCurrency}/${transferCurrency}/${value}`
-      var response = await fetch(requestURL);
-      var responseJSON = await response.json();
-      var data = responseJSON.conversion_result;
-      convertedValue = data;
-    }
-    setValue(convertedValue);
-  }
-
-  async function handleBaseDropdownSelect(currency) {
-    baseCurrency = currency;
-    convertUSD(inputValue);
-  }
-
-  async function handleConvertDropdownSelect(currency) {
-    transferCurrency = currency;
-    convertUSD(inputValue);
-  }
-
-  async function handleFormAmountChange(value) {
-    inputValue = value;
-    convertUSD(inputValue);
-  }
 }
 
 export default Home;

@@ -50,7 +50,7 @@
   flex-direction: column;
 }
 
-.Dropdown a {
+.Dropdown > span {
   font-family: monospace;
 }
 
