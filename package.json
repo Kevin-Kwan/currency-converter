@@ -82,9 +82,19 @@
     "ws": "^8.23.0",
     "yaml": "^2.8.3",
     "ajv@^6": "^6.15.0",
-    "ajv@^8": "^8.18.0"
+    "ajv@^8": "^8.18.0",
+    "@netlify/plugin-lighthouse": {
+      "puppeteer": "26.1.0",
+      "lighthouse": {
+        "puppeteer-core": "26.1.0",
+        "@sentry/node": {
+          "cookie": "0.7.2"
+        }
+      }
+    }
   },
   "devDependencies": {
+    "@netlify/plugin-lighthouse": "6.0.4",
     "webpack": "^5.104.1",
     "webpack-dev-server": "^5.2.6"
   }

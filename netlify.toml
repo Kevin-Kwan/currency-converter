@@ -1,0 +1,9 @@
+[build]
+  command = "npm test -- --watchAll=false --runInBand && npm run build"
+  publish = "build"
+
+[build.environment]
+  CI = "true"
+
+[[plugins]]
+  package = "@netlify/plugin-lighthouse"
