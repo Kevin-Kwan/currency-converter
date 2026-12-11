@@ -13,7 +13,7 @@
     "web-vitals": "^3.5.1"
   },
   "scripts": {
-    "start": "react-scripts start",
+    "start": "node scripts/start.cjs",
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
@@ -50,7 +50,6 @@
     "@babel/core": "^7.29.6",
     "@babel/plugin-transform-modules-systemjs": "^7.29.4",
     "@tootallnate/once": "^3.0.1",
-    "ajv": "^8.18.0",
     "browserslist": "^4.28.7",
     "colord": "^2.9.4",
     "compression": "^1.8.2",
@@ -81,6 +80,12 @@
     "webpack": "^5.104.1",
     "webpack-dev-server": "^5.2.6",
     "ws": "^8.23.0",
-    "yaml": "^2.8.3"
+    "yaml": "^2.8.3",
+    "ajv@^6": "^6.15.0",
+    "ajv@^8": "^8.18.0"
+  },
+  "devDependencies": {
+    "webpack": "^5.104.1",
+    "webpack-dev-server": "^5.2.6"
   }
 }
